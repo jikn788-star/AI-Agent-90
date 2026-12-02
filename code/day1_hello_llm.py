@@ -29,7 +29,7 @@ BASE_URL = os.environ.get("LLM_BASE_URL", "https://api.deepseek.com/v1").strip()
 MODEL = os.environ.get("LLM_MODEL", "deepseek-chat").strip()
 
 # ↓↓↓ 今天练手：把这里改成你工作中的真实问题，重跑一次 ↓↓↓
-QUESTION = "用一句话解释 Spring 的 @Transactional 在什么情况下会失效。"
+QUESTION = "讲一下JVM 高阶知识"
 
 OUT_FILE = Path(__file__).parent / "day1_output.txt"
 

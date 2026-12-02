@@ -8,3 +8,62 @@
 当方法不是通过 Spring 代理调用（如类内部自调用、private/final 方法、非 public 方法、对象非 Spring 管理）或异常被吞掉/非 RuntimeException 未配置 rollbackFor 时，@Transactional 会失效。
 ------------------------------------------------------------
 耗时 1.60s | tokens 92
+
+============================================================
+时间: 2026-12-02 11:15:07
+模型: deepseek-chat
+问题: 讲一下JVM 高阶知识
+------------------------------------------------------------
+回答:
+# JVM 高阶知识
+
+## 一、内存模型与对象布局
+
+**对象内存布局**（HotSpot）：
+- 对象头：Mark Word（8字节，锁状态/GC年龄/hashCode）+ Klass Pointer（4/8字节，压缩指针开启为4）
+- 实例数据：按字段宽度重排（long/double → int/float → short/char → byte/boolean → reference），父类字段在前
+- 对齐填充：8字节对齐
+
+**Mark Word 状态复用**：无锁（hash+age+biased_lock）、偏向锁（threadID+epoch+age）、轻量锁（指向栈中Lock Record）、重量锁（指向Monitor）、GC标记。这是锁升级的物理基础。
+
+**指针压缩**：`-XX:+UseCompressedOops`，堆 < 32G 时用 32 位偏移寻址（8字节对齐 → 32位可寻址 32G）。超过 32G 压缩失效，反而更慢——这是"堆别超32G"的根因。
+
+**TLAB**：线程本地分配缓冲，避免分配时的 CAS 竞争。`-XX:TLABSize`、`-XX:TLABWasteTargetPercent`。大对象直接进老年代（`-XX:PretenureSizeThreshold`）。
+
+## 二、GC 算法与收集器
+
+**三色标记 + 并发问题**：
+- 漏标（对象消失）两个条件同时满足：黑色对象新增指向白色对象的引用 + 所有灰色对象到该白色对象的引用被删除
+- 解决：增量更新（CMS，破坏第一个条件，重新标记时扫描黑色对象的引用）vs 原始快照 SATB（G1，破坏第二个条件，记录删除的引用）
+
+**G1**：
+- Region 化堆，逻辑分代物理不分代；Humongous 对象（> Region 50%）单独处理
+- 回收价值优先（Garbage First），`-XX:MaxGCPauseMillis` 是软目标
+- 混合回收（Mixed GC）选 CSet；Full GC 退化为串行，是性能杀手
+- Remembered Set + Card Table 维护跨 Region 引用，写屏障开销
+
+**ZGC**（JDK 11+，17 转正）：
+- 着色指针（Colored Pointers）：Marked0/Marked1/Remapped/Finalizable 位存在指针高位
+- 读屏障（Load Barrier）+ 并发标记/并发转移，STW 仅初始标记、再标记、初始转移
+- 分代 ZGC（JDK 21）：解决"分配速率高时浮动垃圾导致频繁 GC"问题
+- 目标：亚毫秒停顿，支持 TB 级堆
+
+**Shenandoah**：Brooks Pointer（转发指针）实现并发转移，与 ZGC 路线不同。
+
+**分代假设失效场景**：大缓存、长生命周期对象多、分配速率极高——此时 G1/ZGC 优于 Parallel。
+
+## 三、类加载与执行引擎
+
+**双亲委派破坏场景**：
+- SPI（JDBC）：线程上下文类加载器
+- Tomcat：WebAppClassLoader 先自己后父（隔离）
+- OSGi：网状委派
+- 热部署：自定义 ClassLoader 重载
+
+**类初始化时机**：主动引用（new/getstatic/putstatic/invokestatic、反射、父类先初始化、main 类、MethodHandle 解析结果）。被动引用不触发（子类引用父类静态字段、数组定义、常量池常量）。
+
+**JIT 分层编译**：
+- C1（Client）：快速编译，带 profiling
+- C2（Server）：激进优化，
+------------------------------------------------------------
+耗时 6.91s | tokens 829
