@@ -23,15 +23,23 @@ Java 后端工程师 → 高级 → LLM 应用 / Agent 开发，公开记录 90 
 | Day | 主题 | 代码 | 当日要点 |
 |---|---|---|---|
 | 1 | 首次调用大模型 | [`code/day1_hello_llm.py`](code/day1_hello_llm.py) · [`code/ask.py`](code/ask.py) | 不用 SDK，只看原始 HTTP 报文：`messages` 是数组、模型完全无状态、每次都要重发历史。实测 1.60s / 92 tokens；流式首字 0.69s |
+| 2 | 强制 JSON 输出 | [`code/day2_json.py`](code/day2_json.py) · [实测报告](code/day2_break_report.md) | 5 种极端输入下模型**从未破格式**，但把数组字段降级成 `null` —— 格式对、类型错才是真实风险，所以校验必须自己写 |
+| 3 | 流式 + 多轮记忆 | [`code/day3_chat.py`](code/day3_chat.py) | 手写 SSE 解析；上下文裁剪就是 LangChain Memory 的本质 |
+| 4 | Function Calling | [`code/day4_tools.py`](code/day4_tools.py) | 模型没有执行任何函数，它只输出了一段"我想调 xxx"的文本 |
+| 5 | 手写 Agent 循环 | [`code/day5_agent.py`](code/day5_agent.py) | Agent = while 循环 + 工具 + 两个出口（说完了 / 到步数上限） |
+| 6 | 包成 HTTP 服务 | [`code/day6_api.py`](code/day6_api.py) | 长耗时接口必须限流 + 超时，否则线程池和余额一起死 |
+| 7 | 复盘成文 | 文章链接 | 会做还要会说 |
 
 ## 目录
 
 ```
-00-三条铁律.md       规则：每日最低 45 分钟不归零、每天留产物、断了不补
-01-第1周任务卡.md    Day 1–7 逐日任务与验收标准
-打卡表.md            90 天进度 + 周复盘
-code/                全部代码
+现在做什么.md      ← 唯一入口，永远只说今天干什么
+每日/Day01.md…     每天一个文件：得到什么 → 能力 → 步骤 → 验收 → 卡住怎么办
+打卡表.md          90 天进度 + 周复盘 + 简历素材
+code/             全部代码（每天一个可运行文件）
 ```
+
+> 不知道从哪开始，只看 `现在做什么.md` 这一页。
 
 ## 技术栈（逐步补齐）
 
