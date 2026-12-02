@@ -8,6 +8,20 @@
 | [01-第1周任务卡.md](01-第1周任务卡.md) | Day 1–7 详细步骤 | 每天做任务时 |
 | [打卡表.md](打卡表.md) | 进度 + 周复盘 | 每天结束时填一行 |
 | `code/` | 所有代码 | 每天 |
+| `code/ask.py` | 一条命令问模型，流式输出 | 每天都用 |
+
+## 日常最顺手的一条命令
+
+```powershell
+cd D:\测试\AI-Agent-90天\code
+python ask.py "你的问题"
+```
+
+遇到任何 Java / AI 疑问先问它一遍，再看别的答案，练独立判断。
+
+## 环境变量（已配置好，User 作用域持久生效）
+
+`LLM_API_KEY` / `LLM_BASE_URL`（https://api.deepseek.com/v1）/ `LLM_MODEL`（deepseek-chat）
 
 ## 今晚 40 分钟做什么
 
